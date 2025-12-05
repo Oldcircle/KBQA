@@ -3,12 +3,13 @@ import Header from './components/Header';
 import SlideLayout from './components/SlideLayout';
 import Hero from './components/Hero';
 import { CompKBQAImpactChart, GRVImpactChart } from './components/AnalysisCharts';
-import { ChevronRight, ChevronLeft, Maximize2, AlertOctagon, GitMerge, SearchX, Terminal, Brain, Search, Lightbulb, PlugZap, RefreshCw, AlertTriangle, Loader2, ScanSearch, Waypoints, Filter, MousePointerClick, Replace, Unplug, Footprints, Anchor, Share2, FileSearch, Puzzle, Unlink, GitBranch, ShieldCheck, Database, LayoutTemplate, CheckCircle, Target, FileKey, Construction, Hammer, Ruler, ArrowRight, BarChart3, TrendingUp, Cpu, Network, Zap, Clock, Coins } from 'lucide-react';
-import { ChatKBQADiagram, ChatKBQADetailedDiagram, CompKBQADiagram, KBQABasicsDiagram, TraditionalMethodDiagram, VacuumGenerationDiagram, RGRDiagram, CompKBQAMethodologyDiagram, CompKBQAExampleDiagram, GRVKBQADiagram, GNNRAGConceptDiagram, ToGDiagram } from './components/ArchitectureDiagrams';
+import { ErrorDistributionPie } from './components/AnalysisCharts';
+import { ChevronRight, ChevronLeft, Maximize2, AlertOctagon, GitMerge, SearchX, Terminal, Brain, Search, Lightbulb, PlugZap, RefreshCw, AlertTriangle, Loader2, ScanSearch, Waypoints, Filter, MousePointerClick, Replace, Unplug, Footprints, Anchor, Share2, FileSearch, Puzzle, Unlink, GitBranch, ShieldCheck, Database, LayoutTemplate, CheckCircle, Target, FileKey, Construction, Hammer, Ruler, ArrowRight, BarChart3, TrendingUp, Cpu, Network, Zap, Clock, Coins, MessageSquare } from 'lucide-react';
+import { ChatKBQADiagram, ChatKBQADetailedDiagram, CompKBQADiagram, KBQABasicsDiagram, TraditionalMethodDiagram, VacuumGenerationDiagram, RGRDiagram, CompKBQAMethodologyDiagram, CompKBQAExampleDiagram, GRVKBQADiagram, GNNRAGConceptDiagram, GNNForwardProcessDiagram, ToGDiagram } from './components/ArchitectureDiagrams';
 
 function App() {
   const [currentSlide, setCurrentSlide] = useState(1);
-  const TOTAL_SLIDES = 15;
+  const TOTAL_SLIDES = 16;
 
   const nextSlide = useCallback(() => {
     setCurrentSlide(curr => Math.min(curr + 1, TOTAL_SLIDES));
@@ -692,37 +693,57 @@ function App() {
         );
       case 15:
         return (
-           <SlideLayout title="GNN-RAG: 一个专业的、图感知的检索器" subtitle="A Specialized, Graph-Aware Retriever" currentSlide={15} totalSlides={TOTAL_SLIDES}>
+           <SlideLayout title="GNN RAG" subtitle="识别关键实体 → 最短路径 → 作为 LLM 上下文" currentSlide={15} totalSlides={TOTAL_SLIDES}>
                <div className="flex flex-col h-full gap-8">
-                   <div className="text-center">
-                       <p className="text-xl text-gray-700 font-medium">
-                           GNN-RAG 使用轻量级的<span className="text-blue-600 font-bold">图神经网络 (GNN)</span> 来执行检索，而非依赖 LLM。
-                       </p>
+                   <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6">
+                       <div className="flex items-start gap-3">
+                           <MessageSquare className="w-5 h-5 text-blue-600" />
+                           <div>
+                               <h4 className="font-bold text-slate-800 text-sm">问题</h4>
+                               <p className="text-sm text-slate-700">Which language do Jamaican people speak?（牙买加人说什么语言？）</p>
+                           </div>
+                       </div>
                    </div>
 
                    <div className="flex-1 min-h-0">
-                        <GNNRAGConceptDiagram />
+                        <GNNForwardProcessDiagram />
                    </div>
 
-                   <div className="grid md:grid-cols-2 gap-6">
-                        <div className="bg-blue-50 p-6 rounded-2xl border border-blue-100">
-                             <h4 className="font-bold text-blue-900 mb-2">性能 (Performance)</h4>
-                             <p className="text-sm text-blue-800 leading-relaxed">
-                                 在多跳 (multi-hop) 和多实体 (multi-entity) 问题上，其 F1 分数比基于 LLM 的检索方法高出 <span className="font-black text-lg">8.9 至 15.5 个百分点</span>。
-                             </p>
-                        </div>
-                        <div className="bg-emerald-50 p-6 rounded-2xl border border-emerald-100">
-                             <h4 className="font-bold text-emerald-900 mb-2">效率 (Efficiency)</h4>
-                             <p className="text-sm text-emerald-800 leading-relaxed">
-                                 与长上下文推理相比，使用的 KG token 数量减少了 <span className="font-black text-lg">9 倍</span>。
-                             </p>
-                        </div>
-                   </div>
-
-                   <div className="text-center text-gray-500 text-sm font-medium">
-                       对于复杂的图谱推理，使用专门的图模型 (GNN) 进行检索，比通用模型 (LLM) 更有效、更高效。
+                   <div className="grid grid-cols-3 gap-4 text-center text-xs text-gray-500">
+                        <div>Step 1: 识别关键实体</div>
+                        <div>Step 2: 最短路径检索</div>
+                        <div>Step 3: 路径作为 LLM 上下文</div>
                    </div>
                </div>
+           </SlideLayout>
+        );
+      case 16:
+        return (
+           <SlideLayout title="最后的边界：如何从机制上保证推理的忠实性？" subtitle="Graph-Constrained Reasoning (GCR)" currentSlide={16} totalSlides={TOTAL_SLIDES}>
+              <div className="grid md:grid-cols-2 gap-12 items-center h-full">
+                  <div className="space-y-6">
+                      <div className="bg-white p-6 rounded-2xl border border-gray-100">
+                          <h3 className="text-xl font-bold text-gray-900 mb-3">核心矛盾</h3>
+                          <p className="text-sm text-gray-700 leading-relaxed">
+                              到目前为止，方法大多在<strong>引导</strong>或<strong>优化</strong>LLM的输出，但无法从根本上<strong>约束</strong>它。LLM在解码生成token时本质上仍然自由，因此幻觉风险始终存在。
+                          </p>
+                          <div className="mt-4 bg-blue-50 border border-blue-100 rounded-xl p-4 text-blue-900 text-sm">
+                              我们需要的不是更好的“建议”，而是<strong>不可违背的“规则”</strong>——这引出了 GCR（Graph-Constrained Reasoning）。
+                          </div>
+                      </div>
+                      <div className="bg-emerald-50 p-6 rounded-2xl border border-emerald-100">
+                          <h4 className="font-bold text-emerald-900 mb-2">GCR 机制</h4>
+                          <ul className="text-sm text-emerald-800 space-y-2">
+                              <li>构建 KG-Trie：编码所有合法的图谱关系路径</li>
+                              <li>约束解码：不符合 KG 的 Token 在生成时被直接屏蔽</li>
+                              <li>目标：结构层面实现 100% 忠实推理</li>
+                          </ul>
+                      </div>
+                  </div>
+                  <div className="flex flex-col gap-6">
+                      <ErrorDistributionPie />
+                  </div>
+              </div>
            </SlideLayout>
         );
       default:

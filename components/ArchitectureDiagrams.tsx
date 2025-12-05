@@ -941,6 +941,117 @@ export const GNNRAGConceptDiagram = () => {
     );
 };
 
+export const GNNForwardProcessDiagram = () => {
+    const [step, setStep] = useState(0); // 0:init, 1,2,3 layers
+    const [isPlaying, setIsPlaying] = useState(true);
+
+    useEffect(() => {
+        if (!isPlaying) return;
+        const timer = setTimeout(() => setStep(s => (s >= 3 ? 0 : s + 1)), 1500);
+        return () => clearTimeout(timer);
+    }, [step, isPlaying]);
+
+    const probs = [
+        { jamaica: 1.0, english: 0.0, jamEng: 0.0, french: 0.0 },
+        { jamaica: 0.1, english: 0.4, jamEng: 0.35, french: 0.15 },
+        { jamaica: 0.05, english: 0.45, jamEng: 0.40, french: 0.10 },
+        { jamaica: 0.02, english: 0.50, jamEng: 0.40, french: 0.08 },
+    ][step];
+
+    const badge = (val: number) => (
+        <div className={`w-12 h-12 rounded-full border flex items-center justify-center ${val > 0.3 ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}`}>
+            <span className={`text-sm font-black ${val > 0.3 ? 'text-emerald-700' : 'text-slate-600'}`}>{val.toFixed(2)}</span>
+        </div>
+    );
+
+    return (
+        <div className="w-full h-full bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-center shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+                <div className="text-xs text-gray-500">Layer {step} / 3</div>
+                <div className="flex items-center gap-2">
+                    <button onClick={() => setStep(s => Math.max(0, s - 1))} className="p-2 hover:bg-gray-100 rounded-full"><ChevronLeft className="w-4 h-4 text-gray-700"/></button>
+                    <button onClick={() => setIsPlaying(p => !p)} className="px-3 py-1 bg-slate-800 text-white rounded-lg text-xs font-bold hover:bg-slate-700 flex items-center gap-1">
+                        {isPlaying ? <PauseCircle className="w-4 h-4"/> : <PlayCircle className="w-4 h-4"/>}
+                        {isPlaying ? 'Pause' : 'Play'}
+                    </button>
+                    <button onClick={() => setStep(s => Math.min(3, s + 1))} className="p-2 hover:bg-gray-100 rounded-full"><ChevronRight className="w-4 h-4 text-gray-700"/></button>
+                </div>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6">
+                {/* 识别关键实体 */}
+                <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col items-center gap-4">
+                    <div className={`w-24 h-24 rounded-full border-2 border-blue-200 bg-white flex items-center justify-center shadow-sm ${step > 0 ? 'animate-pulse' : ''}`}>
+                        <Layers className="w-10 h-10 text-blue-600" />
+                    </div>
+                    <div className="text-center">
+                        <h4 className="font-bold text-slate-900">识别关键实体</h4>
+                        <p className="text-xs text-slate-500">根据语义与关系打分</p>
+                    </div>
+                    <div className="mt-2 w-full bg-white rounded-xl border border-slate-200 p-3">
+                        <div className="flex items-center justify-between">
+                            <div className="flex flex-col items-center">
+                                <div className={`w-12 h-12 rounded-full ${step===0 ? 'bg-indigo-100 border border-indigo-300' : 'bg-gray-50 border border-gray-200'} flex items-center justify-center`}>
+                                    <MapPin className={`${step===0 ? 'text-indigo-700' : 'text-gray-400'} w-5 h-5`} />
+                                </div>
+                                <span className={`text-[10px] font-mono mt-1 ${step===0 ? 'text-indigo-700' : 'text-gray-500'}`}>Jamaica</span>
+                            </div>
+                            <ArrowRight className="w-5 h-5 text-slate-300" />
+                            <div className="flex flex-col items-center">
+                                {badge(probs.english)}
+                                <span className="text-[10px] font-mono text-emerald-700 mt-1">English</span>
+                            </div>
+                            <div className="flex flex-col items-center">
+                                {badge(probs.jamEng)}
+                                <span className="text-[10px] font-mono text-emerald-700 mt-1">Jamaican English</span>
+                            </div>
+                            <div className="flex flex-col items-center">
+                                {badge(probs.french)}
+                                <span className="text-[10px] font-mono text-slate-600 mt-1">French</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* 最短路径检索 */}
+                <div className="bg-indigo-50 p-6 rounded-2xl border border-indigo-200 flex flex-col items-center gap-4">
+                    <div className="w-24 h-24 rounded-full border-2 border-indigo-300 bg-white flex items-center justify-center shadow-sm relative">
+                        <Waypoints className="w-10 h-10 text-indigo-600" />
+                        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100">
+                            <path d="M 30 70 Q 50 30 70 50" fill="none" stroke="#4f46e5" strokeWidth="3" />
+                            <circle cx="30" cy="70" r="3" fill="#4f46e5" />
+                            <circle cx="70" cy="50" r="3" fill="#4f46e5" />
+                        </svg>
+                    </div>
+                    <div className="text-center">
+                        <h4 className="font-bold text-indigo-900">最短路径检索</h4>
+                        <p className="text-xs text-indigo-600">从问题实体到关键实体</p>
+                    </div>
+                    <div className="mt-2 w-full bg-white rounded-xl border border-indigo-200 p-3">
+                        <p className="text-[11px] font-mono text-indigo-900 text-center">Jamaica -&gt; language_spoken -&gt; English</p>
+                    </div>
+                </div>
+
+                {/* 路径作为 LLM 上下文 */}
+                <div className="bg-emerald-50 p-6 rounded-2xl border border-emerald-200 flex flex-col items-center gap-4">
+                    <div className="w-24 h-24 rounded-2xl border-2 border-emerald-300 bg-emerald-50 flex items-center justify-center shadow-sm">
+                        <Brain className="w-10 h-10 text-emerald-600" />
+                    </div>
+                    <div className="text-center">
+                        <h4 className="font-bold text-emerald-900">上下文输入 LLM</h4>
+                        <p className="text-xs text-emerald-700">用路径提示回答</p>
+                    </div>
+                    <div className="mt-2 w-full bg-white rounded-xl border border-emerald-200 p-3">
+                        <div className="text-[10px] text-slate-500">Context</div>
+                        <p className="text-[11px] font-mono text-emerald-900">Path: Jamaica -&gt; language_spoken -&gt; English</p>
+                        <div className="mt-2 text-[10px] text-slate-500">Answer</div>
+                        <p className="text-sm font-bold text-emerald-700 text-center">English</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
 export const CompKBQAMethodologyDiagram = () => {
     const [activeTab, setActiveTab] = useState<'pipeline' | 'r3'>('pipeline');
     const [step, setStep] = useState(1); // 0: Base, 1: Skeleton, 2: TE, 3: Relation, 4: Final
