@@ -173,7 +173,7 @@ function App() {
                          <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shrink-0">Ex</div>
                          <div>
                              <h4 className="font-bold text-slate-800">演示案例: "本雅明·内塔尼亚胡担任政府职务的国家中最主要的宗教是什么？"</h4>
-                             <p className="text-sm text-slate-500 mt-1">此问题涉及多跳推理：Netanyahu -> Country -> Religion -> Most Predominant</p>
+                            <p className="text-sm text-slate-500 mt-1">此问题涉及多跳推理：Netanyahu -&gt; Country -&gt; Religion -&gt; Most Predominant</p>
                          </div>
                      </div>
                      

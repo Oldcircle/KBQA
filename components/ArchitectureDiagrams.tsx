@@ -765,7 +765,7 @@ export const RGRDiagram = () => (
                     <span className="text-[10px] text-gray-500 mt-1">Grounding Tokens to KG IDs</span>
                 </div>
                 <div className="bg-blue-50 border border-blue-100 p-2 rounded text-[9px] text-blue-800 font-mono text-center">
-                    NYU -> m.059dn
+                    NYU -&gt; m.059dn
                 </div>
             </div>
        </div>
@@ -830,7 +830,7 @@ export const GCRDiagram = () => (
             <h4 className="text-sm font-bold text-gray-800">KG-Trie</h4>
             <p className="text-[10px] text-gray-500 text-center mt-1">Pre-computed prefix tree of all valid paths in KG</p>
             <div className="mt-2 text-[9px] font-mono bg-gray-50 p-1 w-full rounded text-center text-gray-400">
-                Start -> Person -> BornIn -> City
+                Start -&gt; Person -&gt; BornIn -&gt; City
             </div>
         </div>
 
