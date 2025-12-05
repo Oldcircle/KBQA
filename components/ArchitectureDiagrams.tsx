@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Database, Brain, Search, FileText, CheckCircle, XCircle, Shield, Network, Split, Share2, MessageSquare, Code, Puzzle, GitMerge, AlertOctagon, Play, RefreshCw, AlertTriangle, Loader2, ScanSearch, Waypoints, Filter, MousePointerClick, Replace, Terminal, Layers, List, PlayCircle, HelpCircle, Unplug, CloudFog, Anchor, Key, FileSearch, Target, FileKey, Magnet, Move, ArrowLeftRight, ChevronRight, ChevronLeft, PauseCircle, Construction, Hammer, Ruler, Cpu, Zap, Footprints, Coins, Clock, MapPin } from 'lucide-react';
+import { ArrowRight, Database, Brain, Search, FileText, CheckCircle, XCircle, Shield, Network, Split, Share2, MessageSquare, Code, Puzzle, GitMerge, AlertOctagon, RefreshCw, AlertTriangle, Loader2, ScanSearch, Waypoints, Filter, MousePointerClick, Replace, Terminal, Layers, List, Play, PlayCircle, HelpCircle, Unplug, CloudFog, Anchor, Key, FileSearch, Target, FileKey, Magnet, Move, ArrowLeftRight, ChevronRight, ChevronLeft, PauseCircle, Construction, Hammer, Ruler, Cpu, Zap, Footprints, Coins, Clock, MapPin } from 'lucide-react';
 
 export const KBQABasicsDiagram = () => (
   <div className="w-full p-6 bg-slate-50 border border-slate-200 rounded-xl relative overflow-hidden">
@@ -1049,6 +1049,156 @@ export const GNNForwardProcessDiagram = () => {
                     </div>
                 </div>
             </div>
+        </div>
+    );
+};
+
+export const GCRDecodingDiagram = () => {
+    const [step, setStep] = useState(0);
+    const [isPlaying, setIsPlaying] = useState(false);
+    const [speed, setSpeed] = useState(1500);
+
+    const retrievedPaths = [
+        "Justin Bieber → people.person.parents → Jeremy Bieber → people.person.children → Jaxon Bieber",
+        "Justin Bieber → people.person.parents → Jeremy Bieber → people.person.children → Jazmyn Bieber",
+        "Justin Bieber → people.person.sibling_s → people.sibling_relationship.sibling → Jaxon Bieber",
+        "Justin Bieber → people.person.parents → Pattie Mallette → people.person.children → Jaxon Bieber"
+    ];
+
+    const decodingSteps = [
+        { tokens: [], validNextTokens: ['<PATH>'], attemptToken: '<PATH>', isValid: true, desc: '开始 graph-constrained 解码，生成 PATH 开始标记', llmProb: 0.95 },
+        { tokens: ['<PATH>'], validNextTokens: ['Justin'], attemptToken: 'Justin', isValid: true, desc: 'LLM 预测 "Justin"，Trie 验证通过', llmProb: 0.92 },
+        { tokens: ['<PATH>', 'Justin'], validNextTokens: ['Bieber'], attemptToken: 'Bieber', isValid: true, desc: '继续生成姓氏 "Bieber"', llmProb: 0.98 },
+        { tokens: ['<PATH>', 'Justin', 'Bieber'], validNextTokens: ['→'], attemptToken: '→', isValid: true, desc: '生成路径连接符', llmProb: 0.99 },
+        { tokens: ['<PATH>', 'Justin', 'Bieber', '→'], validNextTokens: ['people.person.parents', 'people.person.sibling_s'], attemptToken: 'people.person.parents', isValid: true, desc: '预测关系 people.person.parents，在 Trie 中存在', llmProb: 0.87 },
+        { tokens: ['<PATH>', 'Justin', 'Bieber', '→', 'people.person.parents'], validNextTokens: ['→'], attemptToken: '→', isValid: true, desc: '继续连接符', llmProb: 0.99 },
+        { tokens: ['<PATH>', 'Justin', 'Bieber', '→', 'people.person.parents', '→'], validNextTokens: ['Jeremy', 'Pattie'], attemptToken: 'Jeremy', isValid: true, desc: '预测实体 Jeremy，验证通过', llmProb: 0.85 },
+        { tokens: ['<PATH>', 'Justin', 'Bieber', '→', 'people.person.parents', '→', 'Jeremy'], validNextTokens: ['Bieber'], attemptToken: 'Bieber', isValid: true, desc: '完成全名', llmProb: 0.96 },
+        { tokens: ['<PATH>', 'Justin', 'Bieber', '→', 'people.person.parents', '→', 'Jeremy', 'Bieber'], validNextTokens: ['→'], attemptToken: '→', isValid: true, desc: '继续路径', llmProb: 0.98 },
+        { tokens: ['<PATH>', 'Justin', 'Bieber', '→', 'people.person.parents', '→', 'Jeremy', 'Bieber', '→'], validNextTokens: ['people.person.children'], attemptToken: 'people.person.children', isValid: true, desc: '预测关系 children，验证通过', llmProb: 0.91 },
+        { tokens: ['<PATH>', 'Justin', 'Bieber', '→', 'people.person.parents', '→', 'Jeremy', 'Bieber', '→', 'people.person.children'], validNextTokens: ['→'], attemptToken: '→', isValid: true, desc: '继续连接符', llmProb: 0.99 },
+        { tokens: ['<PATH>', 'Justin', 'Bieber', '→', 'people.person.parents', '→', 'Jeremy', 'Bieber', '→', 'people.person.children', '→'], validNextTokens: ['Jaxon', 'Jazmyn'], attemptToken: 'Jaxon', isValid: true, desc: '预测答案实体 Jaxon，验证通过', llmProb: 0.88 },
+        { tokens: ['<PATH>', 'Justin', 'Bieber', '→', 'people.person.parents', '→', 'Jeremy', 'Bieber', '→', 'people.person.children', '→', 'Jaxon'], validNextTokens: ['Bieber'], attemptToken: 'Bieber', isValid: true, desc: '完成实体名称', llmProb: 0.97 },
+        { tokens: ['<PATH>', 'Justin', 'Bieber', '→', 'people.person.parents', '→', 'Jeremy', 'Bieber', '→', 'people.person.children', '→', 'Jaxon', 'Bieber'], validNextTokens: ['</PATH>'], attemptToken: '</PATH>', isValid: true, desc: '生成 PATH 结束标记，路径完成', llmProb: 0.99 }
+    ];
+
+    useEffect(() => {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        if (isPlaying && step < decodingSteps.length - 1) {
+            timer = setTimeout(() => setStep(s => s + 1), speed);
+        } else if (step >= decodingSteps.length - 1) {
+            setIsPlaying(false);
+        }
+        return () => timer && clearTimeout(timer);
+    }, [isPlaying, step, speed]);
+
+    const reset = () => { setStep(0); setIsPlaying(false); };
+    const togglePlay = () => { if (step >= decodingSteps.length - 1) reset(); setIsPlaying(p => !p); };
+    const currentStep = decodingSteps[step];
+
+    return (
+        <div className="w-full h-full bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-6 overflow-auto rounded-2xl border border-indigo-100">
+            <div className="grid md:grid-cols-2 gap-6">
+                {/* 左：KG检索与Trie */}
+                <div className="space-y-4">
+                    <div className="bg-white rounded-xl shadow-sm p-4 border border-gray-100">
+                        <h4 className="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2"><Database className="w-5 h-5 text-green-600"/>步骤1: BFS检索KG路径</h4>
+                        <div className="space-y-2 text-xs font-mono">
+                            {retrievedPaths.map((p, i) => (
+                                <div key={i} className="bg-green-50 p-2 rounded border-l-4 border-green-500">{p}</div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-xl shadow-sm p-4 border border-gray-100">
+                        <h4 className="text-lg font-bold text-gray-800 mb-2">步骤2: Tokenize & 构建Trie</h4>
+                        <div className="bg-gray-50 p-3 rounded text-xs font-mono text-gray-700 whitespace-pre-line">
+                            {"Wz = BFS(G, Eq, L)\nTz = Tokenizer(Wz)\nCG = Trie(Tz)"}
+                        </div>
+                        <p className="text-xs text-gray-600 mt-2">将检索到的路径 tokenize 后存入 Trie，作为解码约束</p>
+                    </div>
+                </div>
+
+                {/* 右：解码状态 */}
+                <div className="space-y-4">
+                    <div className="bg-white rounded-xl shadow-sm p-4 border border-gray-100">
+                        <h4 className="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2"><Zap className="w-5 h-5 text-yellow-600"/>步骤3: Graph-Constrained Decoding</h4>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="bg-blue-50 rounded-lg p-3">
+                                <div className="text-xs text-gray-600 mb-1">当前步骤</div>
+                                <div className="text-xl font-black text-blue-600">{step + 1} / {decodingSteps.length}</div>
+                            </div>
+                            <div className="bg-purple-50 rounded-lg p-3">
+                                <div className="text-xs text-gray-600 mb-1">尝试生成的 Token</div>
+                                <div className="text-base font-mono font-bold text-purple-700">{currentStep.attemptToken}</div>
+                                <div className="text-[10px] text-gray-500 mt-1">LLM 概率: {(currentStep.llmProb * 100).toFixed(1)}%</div>
+                            </div>
+                            <div className={`rounded-lg p-3 ${currentStep.isValid ? 'bg-green-50 border-2 border-green-500' : 'bg-red-50 border-2 border-red-500'}`}>
+                                <div className="text-xs text-gray-600 mb-1">Trie约束验证</div>
+                                <div className={`text-lg font-bold ${currentStep.isValid ? 'text-green-700' : 'text-red-700'}`}>{currentStep.isValid ? '✓ 通过 (存在于KG)' : '✗ 拒绝 (不在KG中)'}</div>
+                            </div>
+                            <div className="bg-yellow-50 rounded-lg p-3">
+                                <div className="text-xs text-gray-600 mb-1">有效的下一个 tokens</div>
+                                <div className="flex flex-wrap gap-1">
+                                    {currentStep.validNextTokens.map((t, i) => (
+                                        <span key={i} className="px-2 py-1 bg-yellow-200 rounded text-[10px] font-mono">{t}</span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="mt-3 text-xs text-gray-700">{currentStep.desc}</div>
+                    </div>
+
+                    {/* 已生成路径 */}
+                    <div className="bg-white rounded-xl shadow-sm p-4 border border-gray-100">
+                        <h4 className="text-lg font-bold text-gray-800 mb-2">已生成的路径</h4>
+                        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-3 overflow-x-auto">
+                            <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                                {currentStep.tokens.length === 0 ? (
+                                    <span className="text-gray-400 italic">等待开始生成...</span>
+                                ) : (
+                                    currentStep.tokens.map((token, idx) => (
+                                        <span key={idx} className={`px-2 py-1.5 rounded transition-all duration-300 ${
+                                            idx === currentStep.tokens.length - 1 ? 'bg-blue-600 text-white font-bold scale-110 shadow-lg' :
+                                            token === '→' ? 'text-gray-400 text-xl' :
+                                            token.startsWith('people.') ? 'bg-green-200 text-green-800' :
+                                            token.startsWith('<') ? 'bg-purple-200 text-purple-800 font-bold' : 'bg-orange-200 text-orange-800'
+                                        }`}>{token}</span>
+                                    ))
+                                )}
+                            </div>
+                        </div>
+
+                        {/* 控制面板 */}
+                        <div className="mt-4 flex items-center justify-between flex-wrap gap-3">
+                            <div className="flex items-center gap-2">
+                                <button onClick={togglePlay} className="flex items-center gap-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm">
+                                    {isPlaying ? <PauseCircle className="w-4 h-4"/> : <PlayCircle className="w-4 h-4"/>}
+                                    {isPlaying ? '暂停' : '播放'}
+                                </button>
+                                <button onClick={reset} className="flex items-center gap-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg text-xs font-bold shadow-sm">
+                                    <RefreshCw className="w-4 h-4"/> 重置
+                                </button>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className="text-xs text-gray-700 font-bold">速度:</span>
+                                <select value={speed} onChange={e => setSpeed(Number(e.target.value))} className="px-3 py-1 border border-gray-300 rounded text-xs">
+                                    <option value={2500}>慢速</option>
+                                    <option value={1500}>中速</option>
+                                    <option value={800}>快速</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div className="mt-2">
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                                <div className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300" style={{ width: `${((step + 1) / decodingSteps.length) * 100}%` }} />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
         </div>
     );
 };

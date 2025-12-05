@@ -5,11 +5,11 @@ import Hero from './components/Hero';
 import { CompKBQAImpactChart, GRVImpactChart } from './components/AnalysisCharts';
 import { ErrorDistributionPie } from './components/AnalysisCharts';
 import { ChevronRight, ChevronLeft, Maximize2, AlertOctagon, GitMerge, SearchX, Terminal, Brain, Search, Lightbulb, PlugZap, RefreshCw, AlertTriangle, Loader2, ScanSearch, Waypoints, Filter, MousePointerClick, Replace, Unplug, Footprints, Anchor, Share2, FileSearch, Puzzle, Unlink, GitBranch, ShieldCheck, Database, LayoutTemplate, CheckCircle, Target, FileKey, Construction, Hammer, Ruler, ArrowRight, BarChart3, TrendingUp, Cpu, Network, Zap, Clock, Coins, MessageSquare } from 'lucide-react';
-import { ChatKBQADiagram, ChatKBQADetailedDiagram, CompKBQADiagram, KBQABasicsDiagram, TraditionalMethodDiagram, VacuumGenerationDiagram, RGRDiagram, CompKBQAMethodologyDiagram, CompKBQAExampleDiagram, GRVKBQADiagram, GNNRAGConceptDiagram, GNNForwardProcessDiagram, ToGDiagram } from './components/ArchitectureDiagrams';
+import { ChatKBQADiagram, ChatKBQADetailedDiagram, CompKBQADiagram, KBQABasicsDiagram, TraditionalMethodDiagram, VacuumGenerationDiagram, RGRDiagram, CompKBQAMethodologyDiagram, CompKBQAExampleDiagram, GRVKBQADiagram, GNNRAGConceptDiagram, GNNForwardProcessDiagram, ToGDiagram, GCRDecodingDiagram } from './components/ArchitectureDiagrams';
 
 function App() {
   const [currentSlide, setCurrentSlide] = useState(1);
-  const TOTAL_SLIDES = 16;
+  const TOTAL_SLIDES = 17;
 
   const nextSlide = useCallback(() => {
     setCurrentSlide(curr => Math.min(curr + 1, TOTAL_SLIDES));
@@ -743,6 +743,14 @@ function App() {
                   <div className="flex flex-col gap-6">
                       <ErrorDistributionPie />
                   </div>
+              </div>
+           </SlideLayout>
+        );
+      case 17:
+        return (
+           <SlideLayout title="GCR 方法：Graph-Constrained Decoding 动画演示" subtitle="从 KG 路径到约束解码" currentSlide={17} totalSlides={TOTAL_SLIDES}>
+              <div className="h-full">
+                <GCRDecodingDiagram />
               </div>
            </SlideLayout>
         );
