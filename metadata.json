@@ -1,0 +1,5 @@
+{
+  "name": "KBQA Evolution Explorer",
+  "description": "An interactive guide to the evolution of Large Language Model Knowledge Base Question Answering (KBQA), featuring ChatKBQA, GNN-RAG, and GCR frameworks.",
+  "requestFramePermissions": []
+}
