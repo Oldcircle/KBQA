@@ -1940,6 +1940,218 @@ export const GRVKBQADiagram = () => {
     );
 };
 
+export const SGKBQADiagram = () => {
+    const [step, setStep] = useState(0);
+    const [hoverRel, setHoverRel] = useState<number | null>(null);
+    const [hoverClass, setHoverClass] = useState<number | null>(null);
+
+    const nextStep = () => setStep(s => Math.min(3, s + 1));
+    const prevStep = () => setStep(s => Math.max(0, s - 1));
+
+    const relationCandidates = [
+        { id: 1, label: 'book.literary_series.author', score: 0.93, domain: 'book.literary_series', range: 'book.author' },
+        { id: 2, label: 'book.written_work.author', score: 0.88, domain: 'book.written_work', range: 'book.author' },
+        { id: 3, label: 'book.book.subjects', score: 0.42, domain: 'book.book', range: 'book.subject' },
+    ];
+
+    const classCandidates = [
+        { id: 1, label: 'book.literary_series', score: 0.89 },
+        { id: 2, label: 'book.written_work', score: 0.81 },
+        { id: 3, label: 'book.author', score: 0.77 },
+    ];
+
+    const entityCandidates = [
+        { id: 1, mid: 'm.078ffw', label: 'Harry Potter (Series) — class: book.literary_series', score: 0.93 },
+        { id: 2, mid: 'm.03467x', label: 'Harry Potter (Character) — class: book.book_character', score: 0.68 },
+        { id: 3, mid: 'm.hp_misc', label: 'Harry Potter (Misc)', score: 0.21 },
+    ];
+
+    return (
+        <div className="w-full bg-slate-50 border border-slate-200 rounded-xl relative overflow-hidden flex flex-col h-full shadow-sm">
+            <div className="bg-white border-b border-slate-200 p-4 flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                    <Shield className="w-5 h-5 text-blue-600" />
+                    <span className="font-bold text-slate-800">Schema-Guided KBQA Process</span>
+                </div>
+                <div className="flex gap-1">
+                    {['Question', 'Relation/Class Retrieval', 'Entity Retrieval & Ranking', 'Logical Form Generation'].map((label, i) => (
+                        <div key={i} className={`h-1.5 w-12 rounded-full transition-colors ${step >= i ? 'bg-blue-600' : 'bg-slate-200'}`} title={label}></div>
+                    ))}
+                </div>
+            </div>
+
+            <div className="flex-1 p-6 relative overflow-hidden bg-slate-50/50">
+                {step === 0 && (
+                    <div className="w-full h-full flex flex-col items-center justify-center animate-in zoom-in duration-300">
+                        <div className="bg-white border-2 border-blue-200 p-6 rounded-2xl shadow-lg text-center max-w-md">
+                            <MessageSquare className="w-10 h-10 text-blue-500 mx-auto mb-4" />
+                            <h3 className="text-xl font-bold text-slate-800 mb-2">Question Input</h3>
+                            <p className="text-lg text-slate-600 font-medium">"Who is the author of Harry Potter?"</p>
+                            <div className="mt-6 flex justify-center">
+                                <button onClick={nextStep} className="bg-blue-600 text-white px-6 py-2 rounded-full font-bold hover:bg-blue-700 transition-colors flex items-center gap-2">
+                                    Start Retrieval <ArrowRight className="w-4 h-4" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {step === 1 && (
+                    <div className="w-full h-full flex gap-6 animate-in slide-in-from-right duration-500">
+                        <div className="flex-1 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col">
+                            <div className="flex items-center gap-2 mb-3 border-b border-slate-100 pb-2">
+                                <Search className="w-4 h-4 text-orange-600" />
+                                <span className="text-xs font-bold text-slate-700 uppercase">Relation Retrieval</span>
+                                <span className="ml-auto text-[10px] text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">Hover Items</span>
+                            </div>
+                            <div className="flex-1 overflow-y-auto space-y-2">
+                                {relationCandidates.map(r => (
+                                    <div
+                                        key={r.id}
+                                        onMouseEnter={() => setHoverRel(r.id)}
+                                        onMouseLeave={() => setHoverRel(null)}
+                                        className={`flex flex-col gap-1 p-2 rounded border text-[10px] font-mono ${hoverRel === r.id ? 'border-blue-400 bg-blue-50 text-blue-800' : 'border-slate-200 bg-white text-slate-700'}`}
+                                    >
+                                        <div className="flex items-center justify-between">
+                                            <span className="break-all">{r.label}</span>
+                                            <span className="text-[9px] text-slate-400">{Math.round(r.score * 100)}%</span>
+                                        </div>
+                                        <div className="text-[9px] text-slate-500">
+                                            [D] {r.domain}  [R] {r.range}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="flex-1 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col">
+                            <div className="flex items-center gap-2 mb-3 border-b border-slate-100 pb-2">
+                                <Layers className="w-4 h-4 text-indigo-600" />
+                                <span className="text-xs font-bold text-slate-700 uppercase">Sketch Generation</span>
+                            </div>
+                            <div className="flex-1 overflow-y-auto space-y-2">
+                                <div className="bg-slate-900 rounded p-3 text-[10px] font-mono text-green-400">
+                                    Input:
+                                    <br/>
+                                    q &lt;relation&gt; book.written_work.author; book.literary_series.author; ...
+                                </div>
+                                <div className="bg-slate-800 rounded p-3 text-[10px] font-mono text-green-400">
+                                    Sketch:
+                                    <br/>
+                                    (AND &lt;class&gt; (JOIN (R &lt;relation&gt;) Harry Potter))
+                                </div>
+                                <div className="text-[9px] text-slate-500">Mention extracted: "Harry Potter"</div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {step === 2 && (
+                    <div className="w-full h-full flex flex-col gap-4 animate-in slide-in-from-right duration-500">
+                        <div className="flex items-center justify-center gap-2 mb-2">
+                            <Database className="w-5 h-5 text-orange-500" />
+                            <h4 className="font-bold text-slate-700">Entity Retrieval & Ranking</h4>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4 flex-1">
+                            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                                <h5 className="text-xs font-bold text-slate-500 uppercase mb-2">Mention: Harry Potter</h5>
+                                <div className="space-y-2">
+                                    {entityCandidates.map(e => (
+                                        <div key={e.id} className={`flex items-center justify-between p-2 rounded border ${e.id === 1 ? 'bg-orange-50 border-orange-200' : 'bg-white border-slate-200'}`}>
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-[10px] font-bold text-slate-700">{e.mid}</span>
+                                                <span className="text-[9px] text-slate-400">{e.label}</span>
+                                            </div>
+                                            <span className="text-[9px] text-slate-400">{Math.round(e.score * 100)}%</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <p className="text-[10px] text-gray-400 mt-2">Prune by popularity and adjacency.</p>
+                            </div>
+                            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                                <h5 className="text-xs font-bold text-slate-500 uppercase mb-2">Schema Context</h5>
+                                <div className="bg-slate-800 rounded p-3 text-[10px] font-mono text-green-400">
+                                    [D] book.literary_series [N] book.literary_series.author [R] book.author
+                                    <br />
+                                    [D] book.written_work   [N] book.written_work.author   [R] book.author
+                                    <br />
+                                    [ID] m.078ffw [N] Harry Potter [C] book.literary_series
+                                    <br />
+                                    [ID] m.03467x [N] Harry Potter [C] book.book_character
+                                </div>
+                                <p className="text-[10px] text-gray-400 mt-2">Top-k per mention retained.</p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {step === 3 && (
+                    <div className="w-full h-full flex gap-4 animate-in slide-in-from-right duration-500">
+                        <div className="flex-[1.2] bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col">
+                            <div className="flex items-center gap-2 mb-3 border-b border-slate-100 pb-2">
+                                <FileText className="w-4 h-4 text-blue-600" />
+                                <span className="text-xs font-bold text-slate-700 uppercase">LLM Input Context</span>
+                            </div>
+                            <div className="bg-slate-900 rounded-lg p-3 text-[10px] font-mono text-green-400 space-y-2">
+                                <div>
+                                    Question: Who is the author of Harry Potter?
+                                </div>
+                                <div>
+                                    Candidate relations:
+                                    <br />
+                                    [D] book.written_work [N] book.written_work.author [R] book.author
+                                    <br />
+                                    [D] book.literary_series [N] book.literary_series.author [R] book.author
+                                </div>
+                                <div>
+                                    Candidate entities:
+                                    <br />
+                                    [ID] m.078ffw [N] Harry Potter [C] book.literary_series
+                                    <br />
+                                    [ID] m.03467x [N] Harry Potter [C] book.book_character
+                                </div>
+                                <div>
+                                    Please output the S-expression logical form:
+                                </div>
+                            </div>
+                            <div className="mt-4 flex items-center gap-2 mb-2 border-b border-slate-100 pb-2">
+                                <FileText className="w-4 h-4 text-emerald-600" />
+                                <span className="text-xs font-bold text-slate-700 uppercase">LLM Output (S-Expression)</span>
+                            </div>
+                            <div className="flex-1 bg-slate-900 rounded-lg p-3 overflow-y-auto leading-relaxed text-[10px] font-mono text-green-400">
+                                (AND book.author 
+                                     (JOIN (R book.literary_series.author) m.078ffw))
+                            </div>
+                            <div className="mt-2 text-xs text-emerald-600 flex items-center gap-1">
+                                <CheckCircle className="w-3 h-3" />
+                                <span>Valid under schema constraints.</span>
+                            </div>
+                        </div>
+
+                        <div className="w-1/3 flex flex-col gap-3">
+                            <div className="bg-blue-50 border border-blue-100 p-3 rounded-lg text-[10px] text-slate-700">
+                                不在检索阶段拍板实体。保留多个候选到生成阶段，由 LLM + schema 联合选择，确保 domain / range / class 匹配（延迟消歧）。
+                            </div>
+                            <div className="bg-white border border-slate-200 p-3 rounded-lg text-center">
+                                <span className="text-slate-800 font-bold text-xs">Stage 3: 模型生成</span>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            <div className="p-4 bg-white border-t border-slate-200 flex justify-between">
+                <button onClick={prevStep} disabled={step === 0} className="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg font-bold text-sm disabled:opacity-50 hover:bg-slate-200 transition-colors">
+                    Previous
+                </button>
+                <button onClick={nextStep} disabled={step === 3} className="px-4 py-2 bg-blue-600 text-white rounded-lg font-bold text-sm disabled:opacity-50 hover:bg-blue-700 transition-colors">
+                    {step === 3 ? 'Finished' : 'Next Step'}
+                </button>
+            </div>
+        </div>
+    );
+};
+
 export const ToGDiagram = () => {
     // States: 0: Start, 1: Hop 1 (Think), 2: Hop 1 (Move), 3: Hop 2 (Think), 4: Hop 2 (Move), 5: Finish
     const [step, setStep] = useState(0);

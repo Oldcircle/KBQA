@@ -5,11 +5,11 @@ import Hero from './components/Hero';
 import { CompKBQAImpactChart, GRVImpactChart } from './components/AnalysisCharts';
 import { ErrorDistributionPie } from './components/AnalysisCharts';
 import { ChevronRight, ChevronLeft, Maximize2, AlertOctagon, GitMerge, SearchX, Terminal, Brain, Search, Lightbulb, PlugZap, RefreshCw, AlertTriangle, Loader2, ScanSearch, Waypoints, Filter, MousePointerClick, Replace, Unplug, Footprints, Anchor, Share2, FileSearch, Puzzle, Unlink, GitBranch, ShieldCheck, Database, LayoutTemplate, CheckCircle, Target, FileKey, Construction, Hammer, Ruler, ArrowRight, BarChart3, TrendingUp, Cpu, Network, Zap, Clock, Coins, MessageSquare } from 'lucide-react';
-import { ChatKBQADiagram, ChatKBQADetailedDiagram, CompKBQADiagram, KBQABasicsDiagram, TraditionalMethodDiagram, VacuumGenerationDiagram, RGRDiagram, CompKBQAMethodologyDiagram, CompKBQAExampleDiagram, GRVKBQADiagram, GNNRAGConceptDiagram, GNNForwardProcessDiagram, ToGDiagram, GCRDecodingDiagram } from './components/ArchitectureDiagrams';
+import { ChatKBQADiagram, ChatKBQADetailedDiagram, CompKBQADiagram, KBQABasicsDiagram, TraditionalMethodDiagram, VacuumGenerationDiagram, RGRDiagram, CompKBQAMethodologyDiagram, CompKBQAExampleDiagram, GRVKBQADiagram, SGKBQADiagram, GNNRAGConceptDiagram, GNNForwardProcessDiagram, ToGDiagram, GCRDecodingDiagram } from './components/ArchitectureDiagrams';
 
 function App() {
   const [currentSlide, setCurrentSlide] = useState(1);
-  const TOTAL_SLIDES = 17;
+  const TOTAL_SLIDES = 18;
 
   const nextSlide = useCallback(() => {
     setCurrentSlide(curr => Math.min(curr + 1, TOTAL_SLIDES));
@@ -536,7 +536,32 @@ function App() {
         );
       case 13:
         return (
-          <SlideLayout title="实证对比: 问题解决验证" subtitle="Empirical Comparison: CompKBQA & GRV-KBQA" currentSlide={13} totalSlides={TOTAL_SLIDES}>
+          <SlideLayout title="SG-KBQA: 非I.I.D.泛化解决方案" subtitle="Schema-Guided Retrieval + Generation Framework" currentSlide={13} totalSlides={TOTAL_SLIDES}>
+             <div className="flex flex-col h-full gap-4">
+                 <div className="flex-1 min-h-0">
+                     <SGKBQADiagram />
+                 </div>
+                 
+                 <div className="grid md:grid-cols-3 gap-4 text-center">
+                     <div className="bg-white p-3 rounded-lg border border-slate-100 shadow-sm">
+                         <h4 className="font-bold text-slate-800 text-xs">Stage 1: Relation/Class Retrieval</h4>
+                         <p className="text-[10px] text-slate-500">基于稠密检索获取关系与类别候选</p>
+                     </div>
+                     <div className="bg-white p-3 rounded-lg border border-slate-100 shadow-sm">
+                         <h4 className="font-bold text-slate-800 text-xs">Stage 2: Entity Ranking</h4>
+                         <p className="text-[10px] text-slate-500">基于模式上下文进行实体候选剪枝与排序</p>
+                     </div>
+                     <div className="bg-white p-3 rounded-lg border border-slate-100 shadow-sm">
+                         <h4 className="font-bold text-slate-800 text-xs">Stage 3: 模型生成</h4>
+                         <p className="text-[10px] text-slate-500">联合选择关系与实体，按 schema 生成逻辑式</p>
+                     </div>
+                 </div>
+             </div>
+          </SlideLayout>
+        );
+      case 14:
+        return (
+          <SlideLayout title="实证对比: 问题解决验证" subtitle="Empirical Comparison: CompKBQA & GRV-KBQA" currentSlide={14} totalSlides={TOTAL_SLIDES}>
              <div className="flex flex-col h-full gap-6">
                  {/* Intro Text */}
                  <div className="text-center max-w-3xl mx-auto mb-2">
@@ -643,9 +668,9 @@ function App() {
              </div>
           </SlideLayout>
         );
-      case 14:
+      case 15:
         return (
-            <SlideLayout title="LLM 驱动的检索尝试: Think-on-Graph (ToG)" subtitle="Iterative Reasoning on Knowledge Graphs" currentSlide={14} totalSlides={TOTAL_SLIDES}>
+            <SlideLayout title="LLM 驱动的检索尝试: Think-on-Graph (ToG)" subtitle="Iterative Reasoning on Knowledge Graphs" currentSlide={15} totalSlides={TOTAL_SLIDES}>
                 <div className="grid md:grid-cols-2 gap-12 items-center h-full">
                     <div className="space-y-6">
                         <div className="bg-purple-50 p-6 rounded-2xl border border-purple-100">
@@ -691,9 +716,9 @@ function App() {
                 </div>
             </SlideLayout>
         );
-      case 15:
+      case 16:
         return (
-           <SlideLayout title="GNN RAG" subtitle="识别关键实体 → 最短路径 → 作为 LLM 上下文" currentSlide={15} totalSlides={TOTAL_SLIDES}>
+           <SlideLayout title="GNN RAG" subtitle="识别关键实体 → 最短路径 → 作为 LLM 上下文" currentSlide={16} totalSlides={TOTAL_SLIDES}>
                <div className="flex flex-col h-full gap-8">
                    <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6">
                        <div className="flex items-start gap-3">
@@ -717,9 +742,9 @@ function App() {
                </div>
            </SlideLayout>
         );
-      case 16:
+      case 17:
         return (
-           <SlideLayout title="最后的边界：如何从机制上保证推理的忠实性？" subtitle="Graph-Constrained Reasoning (GCR)" currentSlide={16} totalSlides={TOTAL_SLIDES}>
+           <SlideLayout title="最后的边界：如何从机制上保证推理的忠实性？" subtitle="Graph-Constrained Reasoning (GCR)" currentSlide={17} totalSlides={TOTAL_SLIDES}>
               <div className="grid md:grid-cols-2 gap-12 items-center h-full">
                   <div className="space-y-6">
                       <div className="bg-white p-6 rounded-2xl border border-gray-100">
@@ -746,9 +771,9 @@ function App() {
               </div>
            </SlideLayout>
         );
-      case 17:
+      case 18:
         return (
-           <SlideLayout title="GCR 方法：Graph-Constrained Decoding 动画演示" subtitle="从 KG 路径到约束解码" currentSlide={17} totalSlides={TOTAL_SLIDES}>
+           <SlideLayout title="GCR 方法：Graph-Constrained Decoding 动画演示" subtitle="从 KG 路径到约束解码" currentSlide={18} totalSlides={TOTAL_SLIDES}>
               <div className="h-full">
                 <GCRDecodingDiagram />
               </div>
